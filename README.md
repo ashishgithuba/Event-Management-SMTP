@@ -1,6 +1,6 @@
 # EventFlow — Event Management & Registration Platform
 
-A full-stack web application where organizations sign up, create events, build custom no-code landing pages, design dynamic registration forms, manage free ticket categories & seat capacities, publish public event links, collect registrations with QR passes, and track participants from a dashboard.
+A full-stack **JavaScript** web application where organizations sign up, create events, build custom no-code landing pages, design dynamic registration forms, manage free ticket categories & seat capacities, publish public event links, collect registrations with QR passes, and track participants from a dashboard.
 
 ---
 
@@ -8,9 +8,9 @@ A full-stack web application where organizations sign up, create events, build c
 
 | Layer | Technology | Reason for Choice |
 | :--- | :--- | :--- |
-| **Backend Runtime & API** | **Node.js + Express 5 (TypeScript)** | Lightweight, explicit REST API routing, middleware-driven server-side access control (`requireOrgAuth`, `requireAdminAuth`), and clean separation from the frontend. |
-| **Frontend** | **React 19 + Vite + TypeScript + Tailwind CSS** | Fast SPA navigation, reusable builder components, instant live WYSIWYG landing page preview, and responsive mobile-first styling. |
-| **Database & ORM** | **Prisma ORM + SQLite (PostgreSQL-ready)** | Relational SQL schema with foreign keys, cascade rules, and ACID `$transaction` support to prevent race-condition overbooking of seats. SQLite requires zero external DB setup locally and switches to PostgreSQL by changing `provider` and `DATABASE_URL`. |
+| **Backend Runtime & API** | **Node.js + Express 5 (JavaScript ESM)** | Lightweight, explicit REST API routing, middleware-driven server-side access control (`requireOrgAuth`, `requireAdminAuth`), and clean separation from the frontend. |
+| **Frontend** | **React 19 + Vite + Tailwind CSS (JavaScript JSX)** | Fast SPA navigation, reusable builder components, instant live WYSIWYG landing page preview, and responsive mobile-first styling. |
+| **Database & ORM** | **PostgreSQL (`event_management`) + Prisma ORM** | Relational SQL schema with foreign keys, native PostgreSQL `JSONB` columns for dynamic landing page configs & form schemas, and ACID `$transaction` support to prevent race-condition overbooking of seats. |
 | **Auth & Security** | **bcryptjs + JWT (`httpOnly` cookies) + Helmet + Zod** | Salted password hashing, stateless HTTP-only cookie sessions immune to XSS token theft, strict client+server Zod validation, and strict server-side tenant isolation. |
 | **Email & Tickets** | **Nodemailer + `qrcode`** | Sends HTML confirmation emails with embedded QR codes via SMTP (Gmail/Mailtrap/Resend), with an automatic sandbox `EmailLog` fallback when SMTP credentials are omitted. |
 | **File Storage** | **Multer (Local `/uploads` storage)** | Safe MIME-type & 5 MB size-validated uploads for organization logos, event banners, gallery photos, and participant file-upload fields. |
@@ -22,9 +22,9 @@ A full-stack web application where organizations sign up, create events, build c
 
 ### Prerequisites
 - **Node.js** v18+ (tested on v22.14.0)
-- **npm** v9+
+- **PostgreSQL** (with database `event_management` created)
 
-### 1. Clone & Install Dependencies
+### 1. Install Dependencies
 ```bash
 npm install
 npm --prefix server install
@@ -32,19 +32,19 @@ npm --prefix client install
 ```
 
 ### 2. Environment Variables
-Copy `.env.example` to `server/.env` (a default `server/.env` is already configured for local development if needed):
+Copy `.env.example` to `server/.env` and set your PostgreSQL credentials for the `event_management` database:
 ```bash
 cp .env.example server/.env
 ```
 Key variables in `server/.env`:
 - `PORT=5000`
 - `CLIENT_URL=http://localhost:5173`
-- `DATABASE_URL="file:./dev.db"`
+- `DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/event_management?schema=public"`
 - `JWT_SECRET="..."` (change in production)
 - `ADMIN_EMAIL` & `ADMIN_PASSWORD` (platform admin credentials)
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` *(optional — leave blank to log email confirmations in sandbox mode without crashing)*
 
-### 3. Initialize Database & Seed Sample Data
+### 3. Push Schema to PostgreSQL & Seed Sample Data
 ```bash
 npm run db:push
 npm run db:seed
@@ -122,14 +122,14 @@ erDiagram
         string meetingLink
         string bannerUrl
         string logoUrl
-        string galleryUrls
+        json galleryUrls
         string promoVideoUrl
         int maxCapacity
         datetime regStartDate
         datetime regEndDate
         string status
-        string landingConfig
-        string formSchema
+        json landingConfig
+        json formSchema
     }
 
     TicketCategory {
@@ -149,7 +149,7 @@ erDiagram
         string participantName
         string participantEmail
         string participantPhone
-        string formData
+        json formData
         string qrDataUrl
         string emailStatus
         datetime createdAt
@@ -187,5 +187,5 @@ erDiagram
 ## Assumptions & Known Limitations
 1. **Free Registrations:** Per assignment scope, no payment gateway is integrated; all ticket categories are free (`FREE`).
 2. **Email Delivery Fallback:** If `SMTP_HOST`, `SMTP_USER`, and `SMTP_PASS` are not set in `server/.env`, confirmation emails are persisted in the `EmailLog` table (`SANDBOX_LOGGED`) so registration flows work reliably offline without SMTP credentials.
-3. **File Storage:** Uploaded images and participant files are stored locally under `server/uploads/`. In an ephemeral cloud container (e.g. Render free tier), switching `upload.ts` to Cloudinary or S3 is recommended for persistence across restarts.
+3. **File Storage:** Uploaded images and participant files are stored locally under `server/uploads/`. In an ephemeral cloud container (e.g. Render free tier), switching `upload.js` to Cloudinary or S3 is recommended for persistence across restarts.
 4. **Seat Concurrency:** Seat capacity checks run inside a Prisma `$transaction` to guarantee consistency against concurrent registration requests.

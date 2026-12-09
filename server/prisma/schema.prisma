@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -48,15 +48,15 @@ model Event {
   contactPhone   String
   bannerUrl      String?
   logoUrl        String?
-  galleryUrls    String    @default("[]") // JSON string of image URLs
+  galleryUrls    Json      @default("[]")
   promoVideoUrl  String?
-  maxCapacity    Int?      // Optional overall cap across all categories
+  maxCapacity    Int?
   regStartDate   DateTime?
   regEndDate     DateTime?
   status         String    @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | CANCELLED | TAKEDOWN
   takedownReason String?
-  landingConfig  String    @default("{}") // JSON landing page builder state
-  formSchema     String    @default("[]") // JSON dynamic registration form fields
+  landingConfig  Json      @default("{}")
+  formSchema     Json      @default("[]")
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -93,7 +93,7 @@ model Registration {
   participantName  String
   participantEmail String
   participantPhone String?
-  formData         String   @default("{}") // JSON object of submitted field values
+  formData         Json     @default("{}")
   qrDataUrl        String?
   emailStatus      String   @default("LOGGED") // SENT | LOGGED | FAILED
   emailPreviewUrl  String?

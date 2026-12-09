@@ -1,15 +1,16 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "EventFlow Node.js Express Backend",
-  "main": "dist/index.js",
+  "description": "EventFlow Node.js Express Backend (JavaScript)",
+  "type": "module",
+  "main": "src/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "dev": "node --watch src/index.js",
+    "build": "echo \"No compile step needed for Node.js JavaScript\"",
+    "start": "node src/index.js",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "node prisma/seed.js",
     "test": "vitest run"
   },
   "dependencies": {
@@ -28,19 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^3.0.0",
-    "@types/cookie-parser": "^1.4.10",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/multer": "^2.3.0",
-    "@types/node": "^26.6.11",
-    "@types/nodemailer": "^8.0.2",
-    "@types/qrcode": "^1.5.6",
-    "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
     "vitest": "^3.2.7"
   }
 }
