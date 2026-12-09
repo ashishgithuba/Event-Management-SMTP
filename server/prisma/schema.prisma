@@ -1,12 +1,119 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  organizationId String
+  title          String
+  slug           String    @unique
+  description    String
+  category       String
+  eventDate      DateTime
+  startTime      String
+  endTime        String
+  mode           String    @default("OFFLINE") // OFFLINE | ONLINE | HYBRID
+  venue          String?
+  meetingLink    String?
+  organizerName  String
+  contactEmail   String
+  contactPhone   String
+  bannerUrl      String?
+  logoUrl        String?
+  galleryUrls    String    @default("[]") // JSON string of image URLs
+  promoVideoUrl  String?
+  maxCapacity    Int?      // Optional overall cap across all categories
+  regStartDate   DateTime?
+  regEndDate     DateTime?
+  status         String    @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | CANCELLED | TAKEDOWN
+  takedownReason String?
+  landingConfig  String    @default("{}") // JSON landing page builder state
+  formSchema     String    @default("[]") // JSON dynamic registration form fields
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([eventDate])
+}
+
+model TicketCategory {
+  id          String   @id @default(cuid())
+  eventId     String
+  name        String
+  description String?
+  capacity    Int
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([eventId])
+}
+
+model Registration {
+  id               String   @id @default(cuid())
+  registrationCode String   @unique
+  eventId          String
+  ticketCategoryId String
+  participantName  String
+  participantEmail String
+  participantPhone String?
+  formData         String   @default("{}") // JSON object of submitted field values
+  qrDataUrl        String?
+  emailStatus      String   @default("LOGGED") // SENT | LOGGED | FAILED
+  emailPreviewUrl  String?
+  createdAt        DateTime @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([eventId])
+  @@index([ticketCategoryId])
+  @@index([createdAt])
+}
+
+model EmailLog {
+  id             String   @id @default(cuid())
+  registrationId String?
+  toEmail        String
+  subject        String
+  htmlBody       String
+  status         String   // SENT | SANDBOX_LOGGED | FAILED
+  previewUrl     String?
+  createdAt      DateTime @default(now())
 }
