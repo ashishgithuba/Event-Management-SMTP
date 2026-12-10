@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../src/lib/env.js';
 import QRCode from 'qrcode';
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/lib/auth.js';

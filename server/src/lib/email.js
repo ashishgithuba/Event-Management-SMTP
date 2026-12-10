@@ -38,7 +38,7 @@ export async function sendRegistrationConfirmationEmail(input) {
     </div>
   `;
 
-  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpHost = process.env.NODE_ENV === 'test' ? '' : process.env.SMTP_HOST?.trim();
   const smtpUser = process.env.SMTP_USER?.trim();
   const smtpPass = process.env.SMTP_PASS?.trim();
 

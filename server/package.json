@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
-    "test": "vitest run"
+    "test": "vitest run --testTimeout=25000 --hookTimeout=25000"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

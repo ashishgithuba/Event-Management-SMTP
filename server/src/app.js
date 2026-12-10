@@ -11,6 +11,7 @@ import uploadRoutes from './routes/upload.js';
 import adminRoutes from './routes/admin.js';
 import { UPLOADS_DIR } from './lib/upload.js';
 import { errorHandler } from './middleware/auth.js';
+import { prisma } from './lib/prisma.js';
 
 export function createApp() {
   const app = express();
@@ -34,8 +35,15 @@ export function createApp() {
 
   app.use('/uploads', express.static(UPLOADS_DIR));
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'eventflow-api', timestamp: new Date().toISOString() });
+  app.get('/api/health', async (_req, res) => {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({
+      status: 'ok',
+      service: 'eventflow-api',
+      database: 'connected',
+      branch: process.env.NEON_BRANCH || 'local',
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRoutes);

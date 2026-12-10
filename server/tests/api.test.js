@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../src/lib/env.js';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
